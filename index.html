@@ -41,6 +41,14 @@
     <label for="item">SKU / Product Name & Size</label>
     <input id="item" type="text" placeholder="e.g. 630951 / Size 38 / Black" />
 
+    <label for="transport">Mode of Transportation (Optional)</label>
+    <select id="transport">
+      <option value="">-- Leave Blank --</option>
+      <option value="CEVA">CEVA</option>
+      <option value="Messenger">Messenger</option>
+      <option value="DHL">DHL</option>
+    </select>
+
     <label for="notes">Notes (Optional)</label>
     <textarea id="notes" rows="2" placeholder="e.g. Urgent VIC, client waiting"></textarea>
 
@@ -49,7 +57,7 @@
   </div>
 
   <script>
-    // PASTE YOUR LIFF ID BELOW AFTER STEP 2
+    // PASTE YOUR LIFF ID BELOW
     const LIFF_ID = '2013493105-wPmmBbht';
 
     async function init() {
@@ -71,6 +79,7 @@
       const fromStore = document.getElementById('fromStore').value;
       const toStore = document.getElementById('toStore').value;
       const item = document.getElementById('item').value.trim();
+      const transport = document.getElementById('transport').value;
       const notes = document.getElementById('notes').value.trim();
 
       if (!fromStore || !toStore) return showError('Please select both stores.');
@@ -82,6 +91,7 @@
       btn.textContent = 'Sending...';
 
       let msg = `Dear ${fromStore}, please transfer to ${toStore}\nItem: ${item}`;
+      if (transport) msg += `\nTransport: ${transport}`;
       if (notes) msg += `\nNote: ${notes}`;
 
       try {
