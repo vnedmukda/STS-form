@@ -60,6 +60,7 @@
 
   <script>
     const LIFF_ID = '2013493105-wPmmBbht';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
 
     async function init() {
       try {
@@ -89,9 +90,20 @@
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.textContent = 'Sending...';
+      btn.textContent = 'Getting Run No...';
 
-      let msg = `Dear ${fromStore}, please transfer to ${toStore}\nItem: ${item}`;
+      let runNo = '';
+      if (GAS_URL && !GAS_URL.includes('PASTE_YOUR')) {
+        try {
+          const res = await fetch(`${GAS_URL}?action=nextRunNo`);
+          const data = await res.json();
+          if (data.runNo) runNo = data.runNo;
+        } catch (e) {}
+      }
+
+      btn.textContent = 'Sending...';
+      let msg = runNo ? `${runNo}\n` : '';
+      msg += `Dear ${fromStore}, please transfer to ${toStore}\nItem: ${item}`;
       if (transport) msg += `\nTransport: ${transport}`;
       if (notes) msg += `\nNote: ${notes}`;
 
