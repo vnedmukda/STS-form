@@ -42,7 +42,7 @@
       <option value="PKT">PKT (Phuket)</option>
     </select>
 
-    <label for="item">SKU / Product Name & Size</label>
+    <label for="item">SKU / Product Name & Size (Optional)</label>
     <input id="item" type="text" placeholder="e.g. 630951 / Size 38 / Black" />
 
     <label for="transport">Mode of Transportation (Optional)</label>
@@ -70,7 +70,6 @@
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
 
     async function init() {
-      // Pre-select the staff member's saved store if available
       try {
         const savedStore = localStorage.getItem('sts_my_store');
         if (savedStore) {
@@ -102,9 +101,7 @@
 
       if (!fromStore || !toStore) return showError('Please select both stores.');
       if (fromStore === toStore) return showError('From Store and To Store cannot be the same.');
-      if (!item) return showError('Please enter SKU / Product & Size.');
 
-      // Save staff member's store for next time
       try {
         localStorage.setItem('sts_my_store', toStore);
       } catch (e) {}
@@ -125,7 +122,8 @@
       btn.textContent = 'Sending...';
       let msg = runNo ? `${runNo}\n` : '';
       if (isUrgent) msg += `🚨 URGENT (Client Waiting)\n`;
-      msg += `Dear ${fromStore}, please transfer to ${toStore}\nItem: ${item}`;
+      msg += `Dear ${fromStore}, please transfer to ${toStore}`;
+      if (item) msg += `\nItem: ${item}`;
       if (transport) msg += `\nTransport: ${transport}`;
       if (notes) msg += `\nNote: ${notes}`;
 
