@@ -70,6 +70,16 @@
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
 
     async function init() {
+      // 1. Pre-select "Request From Store" if opened from a store carousel card
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromParam = (params.get('from') || '').toUpperCase();
+        if (['SPG', 'EMQ', 'ICS', 'PKT'].includes(fromParam)) {
+          document.getElementById('fromStore').value = fromParam;
+        }
+      } catch (e) {}
+
+      // 2. Pre-select "Transfer To Store" from saved preference
       try {
         const savedStore = localStorage.getItem('sts_my_store');
         if (savedStore) {
