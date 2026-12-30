@@ -8,7 +8,8 @@
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f9fafb; margin: 0; padding: 20px; color: #111827; }
     .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-width: 420px; margin: auto; }
-    h2 { margin: 0 0 16px; font-size: 18px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .reminder { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #374151; }
     select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; }
     button { width: 100%; margin-top: 20px; padding: 12px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
@@ -19,6 +20,7 @@
 <body>
   <div class="card">
     <h2>STS Transfer Request</h2>
+    <div class="reminder">📸 <strong>Photo first:</strong> Please send the item photo in the LINE group before submitting this form.</div>
 
     <label for="fromStore">Request From Store (Stock Holder)</label>
     <select id="fromStore">
@@ -57,7 +59,6 @@
   </div>
 
   <script>
-    // PASTE YOUR LIFF ID BELOW
     const LIFF_ID = '2013493105-wPmmBbht';
 
     async function init() {
