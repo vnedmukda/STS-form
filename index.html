@@ -6,148 +6,254 @@
   <title>STS Transfer Request</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f9fafb; margin: 0; padding: 20px; color: #111827; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-width: 420px; margin: auto; }
-    h2 { margin: 0 0 12px; font-size: 18px; }
-    .reminder { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #374151; }
-    select, input[type="text"], textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; }
-    .urgent-box { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; color: #991b1b; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .urgent-box input { width: 18px; height: 18px; accent-color: #dc2626; margin: 0; cursor: pointer; }
-    button { width: 100%; margin-top: 16px; padding: 12px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
-    button:disabled { background: #9ca3af; }
-    .err { color: #dc2626; font-size: 13px; margin-top: 8px; display: none; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: #F3F4F6; color: #111827; }
+    .card { background: #FFFFFF; border-radius: 12px; padding: 18px; max-width: 480px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { margin: 0 0 14px; font-size: 18px; text-align: center; letter-spacing: 0.5px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 8px;
+      font-size: 15px; background: #FFFFFF; color: #111827;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .urgent-wrap {
+      display: flex; align-items: center; gap: 8px; margin-top: 14px;
+      padding: 10px 12px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px;
+    }
+    .urgent-wrap input { width: 18px; height: 18px; accent-color: #DC2626; }
+    .urgent-wrap label { margin: 0; color: #991B1B; font-size: 14px; cursor: pointer; }
+
+    /* Photo Uploader */
+    .photo-box { margin-top: 14px; }
+    .photo-label {
+      display: block; padding: 10px; text-align: center;
+      border: 1px dashed #6B7280; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      background: #F9FAFB; color: #111827; margin: 0;
+    }
+    .photo-previews {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;
+    }
+    .photo-thumb { position: relative; aspect-ratio: 1/1; border-radius: 6px; overflow: hidden; border: 1px solid #E5E7EB; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-remove {
+      position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+      border: none; border-radius: 50%; background: rgba(0,0,0,0.75);
+      color: #FFFFFF; font-size: 13px; line-height: 20px; padding: 0; cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 8px;
+      background: #111827; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .submit-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>STS Transfer Request</h2>
-    <div class="reminder">📸 <strong>Photo first:</strong> Please send the item photo in the LINE group before submitting this form.</div>
+    <form id="stsForm">
+      <div class="row">
+        <div>
+          <label for="fromStore">Request From</label>
+          <select id="fromStore" required>
+            <option value="">Select...</option>
+            <option value="SPG">SPG</option>
+            <option value="EMQ">EMQ</option>
+            <option value="ICS">ICS</option>
+            <option value="PKT">PKT</option>
+          </select>
+        </div>
+        <div>
+          <label for="toStore">Transfer To</label>
+          <select id="toStore" required>
+            <option value="">Select...</option>
+            <option value="SPG">SPG</option>
+            <option value="EMQ">EMQ</option>
+            <option value="ICS">ICS</option>
+            <option value="PKT">PKT</option>
+          </select>
+        </div>
+      </div>
 
-    <label for="fromStore">Request From Store (Stock Holder)</label>
-    <select id="fromStore">
-      <option value="">-- Select Store --</option>
-      <option value="SPG">SPG (Siam Paragon)</option>
-      <option value="EMQ">EMQ (EmQuartier)</option>
-      <option value="ICS">ICS (ICONSIAM)</option>
-      <option value="PKT">PKT (Phuket)</option>
-    </select>
+      <label for="sku">Style / SKU / Item Name</label>
+      <input type="text" id="sku" placeholder="e.g. 630201 / Le 5 à 7 Black" required />
 
-    <label for="toStore">Transfer To Store (Your Store)</label>
-    <select id="toStore">
-      <option value="">-- Select Store --</option>
-      <option value="SPG">SPG (Siam Paragon)</option>
-      <option value="EMQ">EMQ (EmQuartier)</option>
-      <option value="ICS">ICS (ICONSIAM)</option>
-      <option value="PKT">PKT (Phuket)</option>
-    </select>
+      <div class="row">
+        <div>
+          <label for="size">Size / Color</label>
+          <input type="text" id="size" placeholder="e.g. OS / 38 / Black" />
+        </div>
+        <div>
+          <label for="qty">Qty</label>
+          <input type="number" id="qty" value="1" min="1" required />
+        </div>
+      </div>
 
-    <label for="item">SKU / Product Name & Size (Optional)</label>
-    <input id="item" type="text" placeholder="e.g. 630951 / Size 38 / Black" />
+      <label for="notes">Notes (Optional)</label>
+      <textarea id="notes" placeholder="Client waiting, gift box needed, etc."></textarea>
 
-    <label for="transport">Mode of Transportation (Optional)</label>
-    <select id="transport">
-      <option value="">-- Leave Blank --</option>
-      <option value="CEVA">CEVA</option>
-      <option value="Messenger">Messenger</option>
-      <option value="DHL">DHL</option>
-    </select>
+      <div class="urgent-wrap">
+        <input type="checkbox" id="urgent" />
+        <label for="urgent">🚨 Urgent (Client Waiting)</label>
+      </div>
 
-    <label for="notes">Notes (Optional)</label>
-    <textarea id="notes" rows="2" placeholder="e.g. Confirmed buy, VIC"></textarea>
+      <div class="photo-box">
+        <label class="photo-label" for="photoInput">📷 Attach Item Photos (Optional, max 4)</label>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" />
+        <div id="photoPreviews" class="photo-previews"></div>
+      </div>
 
-    <label class="urgent-box" for="urgent">
-      <input id="urgent" type="checkbox" />
-      <span>🚨 Urgent / Client Waiting</span>
-    </label>
-
-    <div id="err" class="err"></div>
-    <button id="submitBtn" onclick="submitRequest()">Send STS Request</button>
+      <button type="submit" id="submitBtn" class="submit-btn">Send STS Request</button>
+    </form>
   </div>
 
   <script>
     const LIFF_ID = '2013493105-wPmmBbht';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
+    let selectedFiles = [];
 
+    // 1. Initialize LIFF & pre-fill stores
     async function init() {
-      // 1. Pre-select "Request From Store" if opened from a store carousel card
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const fromParam = (params.get('from') || '').toUpperCase();
-        if (['SPG', 'EMQ', 'ICS', 'PKT'].includes(fromParam)) {
-          document.getElementById('fromStore').value = fromParam;
-        }
-      } catch (e) {}
+      const params = new URLSearchParams(window.location.search);
+      const fromParam = params.get('from');
+      if (fromParam) document.getElementById('fromStore').value = fromParam.toUpperCase();
 
-      // 2. Pre-select "Transfer To Store" from saved preference
-      try {
-        const savedStore = localStorage.getItem('sts_my_store');
-        if (savedStore) {
-          document.getElementById('toStore').value = savedStore;
-        }
-      } catch (e) {}
+      const savedTo = localStorage.getItem('sts_my_store');
+      if (savedTo) document.getElementById('toStore').value = savedTo;
 
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) liff.login();
-      } catch (e) {
-        showError('LIFF init failed: ' + e.message);
+      } catch (err) {
+        alert('LIFF init failed: ' + err.message);
       }
     }
+    init();
 
-    function showError(msg) {
-      const el = document.getElementById('err');
-      el.textContent = msg;
-      el.style.display = 'block';
+    // Save preferred "Transfer To" store
+    document.getElementById('toStore').addEventListener('change', (e) => {
+      if (e.target.value) localStorage.setItem('sts_my_store', e.target.value);
+    });
+
+    // 2. Handle photo selection (max 4)
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const newFiles = Array.from(e.target.files);
+      selectedFiles = [...selectedFiles, ...newFiles].slice(0, 4);
+      e.target.value = '';
+      renderPreviews();
+    });
+
+    function renderPreviews() {
+      const container = document.getElementById('photoPreviews');
+      container.innerHTML = '';
+      selectedFiles.forEach((file, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'photo-thumb';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'photo-remove';
+        btn.textContent = '×';
+        btn.onclick = () => { selectedFiles.splice(idx, 1); renderPreviews(); };
+        wrap.append(img, btn);
+        container.appendChild(wrap);
+      });
     }
 
-    async function submitRequest() {
-      const fromStore = document.getElementById('fromStore').value;
-      const toStore = document.getElementById('toStore').value;
-      const item = document.getElementById('item').value.trim();
-      const transport = document.getElementById('transport').value;
+    // 3. Compress image to max 1000px JPEG (~150-250 KB)
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1000;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+            else { width = Math.round(width * maxDim / height); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function uploadSelectedPhotos() {
+      const uploads = selectedFiles.map(async (file) => {
+        const base64 = await compressImage(file);
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'uploadPhoto', base64 })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Upload failed');
+        return json.url;
+      });
+      return Promise.all(uploads);
+    }
+
+    // 4. Submit: Photos first -> STS Request Text second
+    document.getElementById('stsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const from = document.getElementById('fromStore').value;
+      const to = document.getElementById('toStore').value;
+      if (from === to) {
+        alert('Request From and Transfer To cannot be the same store.');
+        return;
+      }
+
+      const sku = document.getElementById('sku').value.trim();
+      const size = document.getElementById('size').value.trim();
+      const qty = document.getElementById('qty').value;
       const notes = document.getElementById('notes').value.trim();
       const isUrgent = document.getElementById('urgent').checked;
 
-      if (!fromStore || !toStore) return showError('Please select both stores.');
-      if (fromStore === toStore) return showError('From Store and To Store cannot be the same.');
+      localStorage.setItem('sts_my_store', to);
+
+      let msgText = `${isUrgent ? '🚨 URGENT ' : ''}STS REQUEST\n`;
+      msgText += `From: ${from} ➡️ To: ${to}\n`;
+      msgText += `Item: ${sku}\n`;
+      if (size) msgText += `Size/Color: ${size}\n`;
+      msgText += `Qty: ${qty}`;
+      if (notes) msgText += `\nNote: ${notes}`;
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
 
       try {
-        localStorage.setItem('sts_my_store', toStore);
-      } catch (e) {}
+        const messages = [];
 
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Getting Run No...';
+        if (selectedFiles.length > 0) {
+          submitBtn.textContent = `Uploading ${selectedFiles.length} photo(s)...`;
+          const urls = await uploadSelectedPhotos();
+          urls.forEach(url => {
+            messages.push({
+              type: 'image',
+              originalContentUrl: url,
+              previewImageUrl: url
+            });
+          });
+        }
 
-      let runNo = '';
-      if (GAS_URL && !GAS_URL.includes('PASTE_YOUR')) {
-        try {
-          const res = await fetch(`${GAS_URL}?action=nextRunNo`);
-          const data = await res.json();
-          if (data.runNo) runNo = data.runNo;
-        } catch (e) {}
-      }
+        messages.push({ type: 'text', text: msgText });
+        submitBtn.textContent = 'Sending...';
 
-      btn.textContent = 'Sending...';
-      let msg = runNo ? `${runNo}\n` : '';
-      if (isUrgent) msg += `🚨 URGENT (Client Waiting)\n`;
-      msg += `Dear ${fromStore}, please transfer to ${toStore}`;
-      if (item) msg += `\nItem: ${item}`;
-      if (transport) msg += `\nTransport: ${transport}`;
-      if (notes) msg += `\nNote: ${notes}`;
-
-      try {
-        await liff.sendMessages([{ type: 'text', text: msg }]);
+        await liff.sendMessages(messages);
         liff.closeWindow();
-      } catch (e) {
-        btn.disabled = false;
-        btn.textContent = 'Send STS Request';
-        showError('Could not send message. Make sure you opened this link inside the LINE group.');
+      } catch (err) {
+        alert('Error: ' + err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send STS Request';
       }
-    }
-
-    init();
+    });
   </script>
 </body>
 </html>
