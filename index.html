@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STS Transfer Request</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f9fafb; margin: 0; padding: 20px; color: #111827; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-width: 420px; margin: auto; }
+    h2 { margin: 0 0 16px; font-size: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #374151; }
+    select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; }
+    button { width: 100%; margin-top: 20px; padding: 12px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #9ca3af; }
+    .err { color: #dc2626; font-size: 13px; margin-top: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>STS Transfer Request</h2>
+
+    <label for="fromStore">Request From Store (Stock Holder)</label>
+    <select id="fromStore">
+      <option value="">-- Select Store --</option>
+      <option value="SPG">SPG (Siam Paragon)</option>
+      <option value="EMQ">EMQ (EmQuartier)</option>
+      <option value="ICS">ICS (ICONSIAM)</option>
+      <option value="PKT">PKT (Phuket)</option>
+    </select>
+
+    <label for="toStore">Transfer To Store (Your Store)</label>
+    <select id="toStore">
+      <option value="">-- Select Store --</option>
+      <option value="SPG">SPG (Siam Paragon)</option>
+      <option value="EMQ">EMQ (EmQuartier)</option>
+      <option value="ICS">ICS (ICONSIAM)</option>
+      <option value="PKT">PKT (Phuket)</option>
+    </select>
+
+    <label for="item">SKU / Product Name & Size</label>
+    <input id="item" type="text" placeholder="e.g. 630951 / Size 38 / Black" />
+
+    <label for="notes">Notes (Optional)</label>
+    <textarea id="notes" rows="2" placeholder="e.g. Urgent VIC, client waiting"></textarea>
+
+    <div id="err" class="err"></div>
+    <button id="submitBtn" onclick="submitRequest()">Send STS Request</button>
+  </div>
+
+  <script>
+    // PASTE YOUR LIFF ID BELOW AFTER STEP 2
+    const LIFF_ID = 'PASTE_YOUR_LIFF_ID_HERE';
+
+    async function init() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) liff.login();
+      } catch (e) {
+        showError('LIFF init failed: ' + e.message);
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('err');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    async function submitRequest() {
+      const fromStore = document.getElementById('fromStore').value;
+      const toStore = document.getElementById('toStore').value;
+      const item = document.getElementById('item').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+
+      if (!fromStore || !toStore) return showError('Please select both stores.');
+      if (fromStore === toStore) return showError('From Store and To Store cannot be the same.');
+      if (!item) return showError('Please enter SKU / Product & Size.');
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      let msg = `Dear ${fromStore}, please transfer to ${toStore}\nItem: ${item}`;
+      if (notes) msg += `\nNote: ${notes}`;
+
+      try {
+        await liff.sendMessages([{ type: 'text', text: msg }]);
+        liff.closeWindow();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Send STS Request';
+        showError('Could not send message. Make sure you opened this link inside the LINE group.');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
