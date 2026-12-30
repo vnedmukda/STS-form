@@ -11,11 +11,11 @@
     .card { background: #FFFFFF; border-radius: 12px; padding: 18px; max-width: 480px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     h2 { margin: 0 0 14px; font-size: 18px; text-align: center; letter-spacing: 0.5px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
-    select, input[type="text"], input[type="number"], textarea {
+    select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 8px;
       font-size: 15px; background: #FFFFFF; color: #111827;
     }
-    textarea { resize: vertical; min-height: 64px; }
+    textarea { resize: vertical; min-height: 80px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .urgent-wrap {
       display: flex; align-items: center; gap: 8px; margin-top: 14px;
@@ -77,22 +77,8 @@
         </div>
       </div>
 
-      <label for="sku">Style / SKU / Item Name</label>
-      <input type="text" id="sku" placeholder="e.g. 630201 / Le 5 à 7 Black" required />
-
-      <div class="row">
-        <div>
-          <label for="size">Size / Color</label>
-          <input type="text" id="size" placeholder="e.g. OS / 38 / Black" />
-        </div>
-        <div>
-          <label for="qty">Qty</label>
-          <input type="number" id="qty" value="1" min="1" required />
-        </div>
-      </div>
-
-      <label for="notes">Notes (Optional)</label>
-      <textarea id="notes" placeholder="Client waiting, gift box needed, etc."></textarea>
+      <label for="itemDetails">Style / SKU / Item Name / Other Comments (Optional)</label>
+      <textarea id="itemDetails" placeholder="e.g. 630201 Le 5 à 7 Black, client waiting, gift box needed..."></textarea>
 
       <div class="urgent-wrap">
         <input type="checkbox" id="urgent" />
@@ -132,7 +118,6 @@
     }
     init();
 
-    // Save preferred "Transfer To" store
     document.getElementById('toStore').addEventListener('change', (e) => {
       if (e.target.value) localStorage.setItem('sts_my_store', e.target.value);
     });
@@ -210,20 +195,14 @@
         return;
       }
 
-      const sku = document.getElementById('sku').value.trim();
-      const size = document.getElementById('size').value.trim();
-      const qty = document.getElementById('qty').value;
-      const notes = document.getElementById('notes').value.trim();
+      const itemDetails = document.getElementById('itemDetails').value.trim();
       const isUrgent = document.getElementById('urgent').checked;
 
       localStorage.setItem('sts_my_store', to);
 
       let msgText = `${isUrgent ? '🚨 URGENT ' : ''}STS REQUEST\n`;
-      msgText += `From: ${from} ➡️ To: ${to}\n`;
-      msgText += `Item: ${sku}\n`;
-      if (size) msgText += `Size/Color: ${size}\n`;
-      msgText += `Qty: ${qty}`;
-      if (notes) msgText += `\nNote: ${notes}`;
+      msgText += `From: ${from} ➡️ To: ${to}`;
+      if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
 
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
