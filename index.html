@@ -268,7 +268,7 @@
     }
 
     // 4. Build Labeled Flex Photo Card / Carousel (Option 1)
-   function buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent) {
+  function buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent) {
       const headerBg = isUrgent ? '#DC2626' : '#111827';
       const headerTitle = `${isUrgent ? '🚨 ' : ''}${from} ➡️ ${to}`;
 
@@ -323,9 +323,7 @@
           footer: {
             type: 'box',
             layout: 'vertical',
-            spacing: 'none',
-            paddingAll: '4px',
-            backgroundColor: '#FFFFFF',
+            paddingAll: '0px',
             action: {
               type: 'uri',
               label: 'View photo',
@@ -333,19 +331,35 @@
             },
             contents: [
               {
-                type: 'text',
-                text: 'Tap photo to zoom',
-                size: 'xxs',
-                color: '#6B7280',
-                align: 'center'
+                type: 'box',
+                layout: 'vertical',
+                backgroundColor: '#FFFFFF',
+                paddingAll: '4px',
+                contents: [
+                  {
+                    type: 'text',
+                    text: 'Tap photo to zoom',
+                    size: 'xxs',
+                    color: '#6B7280',
+                    align: 'center'
+                  }
+                ]
               },
               {
-                type: 'text',
-                text: stsNumber,
-                size: 'xxs',
-                weight: 'bold',
-                color: isUrgent ? '#DC2626' : '#111827',
-                align: 'center'
+                type: 'box',
+                layout: 'vertical',
+                backgroundColor: headerBg,
+                paddingAll: '6px',
+                contents: [
+                  {
+                    type: 'text',
+                    text: stsNumber,
+                    size: 'xxs',
+                    weight: 'bold',
+                    color: '#FFFFFF',
+                    align: 'center'
+                  }
+                ]
               }
             ]
           }
