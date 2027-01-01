@@ -421,8 +421,8 @@
         if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
 
         const messages = [
-          buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent),
-          { type: 'text', text: msgText }
+          { type: 'text', text: msgText },
+          buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent)
         ];
 
         submitBtn.textContent = 'Sending...';
