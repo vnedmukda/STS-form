@@ -32,6 +32,15 @@
       font-size: 14px; font-weight: 600; cursor: pointer;
       background: #F9FAFB; color: #111827; margin: 0;
     }
+    .photo-label.error {
+      border-color: #DC2626;
+      background: #FEF2F2;
+      color: #991B1B;
+    }
+    .photo-warning {
+      display: none; margin-top: 6px; font-size: 12px;
+      font-weight: 600; color: #DC2626;
+    }
     .photo-previews {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;
     }
@@ -95,8 +104,9 @@
       </div>
 
       <div class="photo-box">
-        <label class="photo-label" for="photoInput">📷 Attach Item Photos (Optional, max 4)</label>
+        <label id="photoLabel" class="photo-label" for="photoInput">📷 Attach Item Photos (Required, max 8)</label>
         <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" />
+        <div id="photoWarning" class="photo-warning">⚠️ Please attach at least 1 item photo before sending.</div>
         <div id="photoPreviews" class="photo-previews"></div>
       </div>
 
@@ -107,9 +117,23 @@
   <script>
     const LIFF_ID = '2013493105-wPmmBbht';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
+    const MAX_PHOTOS = 8;
 
     // Holds both preloaded URLs ({ type: 'url', url }) and newly picked files ({ type: 'file', file })
     let attachedPhotos = [];
+
+    function clearPhotoWarning() {
+      document.getElementById('photoLabel').classList.remove('error');
+      document.getElementById('photoWarning').style.display = 'none';
+    }
+
+    function showPhotoWarning() {
+      const label = document.getElementById('photoLabel');
+      const warn = document.getElementById('photoWarning');
+      label.classList.add('error');
+      warn.style.display = 'block';
+      label.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
     // Helper: reads query params from both window.location.search and LINE's liff.state
     function getParam(name) {
@@ -131,7 +155,7 @@
 
       const imgIdParam = getParam('imgId');
       if (imgIdParam) {
-        imgIdParam.split(',').filter(Boolean).slice(0, 4).forEach(id => {
+        imgIdParam.split(',').filter(Boolean).slice(0, MAX_PHOTOS).forEach(id => {
           attachedPhotos.push({
             type: 'url',
             url: 'https://lh3.googleusercontent.com/d/' + id.trim()
@@ -166,11 +190,12 @@
       if (e.target.value) localStorage.setItem('sts_my_store', e.target.value);
     });
 
-    // 2. Handle photo selection (max 4 total including preloaded screenshots)
+    // 2. Handle photo selection (max 8 total including preloaded screenshots)
     document.getElementById('photoInput').addEventListener('change', (e) => {
       const newItems = Array.from(e.target.files).map(file => ({ type: 'file', file }));
-      attachedPhotos = [...attachedPhotos, ...newItems].slice(0, 4);
+      attachedPhotos = [...attachedPhotos, ...newItems].slice(0, MAX_PHOTOS);
       e.target.value = '';
+      if (attachedPhotos.length > 0) clearPhotoWarning();
       renderPreviews();
     });
 
@@ -251,6 +276,11 @@
         return;
       }
 
+      if (attachedPhotos.length === 0) {
+        showPhotoWarning();
+        return;
+      }
+
       const transportMode = document.getElementById('transportMode').value;
       const itemDetails = document.getElementById('itemDetails').value.trim();
       const isUrgent = document.getElementById('urgent').checked;
@@ -267,20 +297,18 @@
         submitBtn.textContent = 'Preparing request...';
         const stsNumberPromise = fetchNextStsNumber();
 
-        if (attachedPhotos.length > 0) {
-          const newFileCount = attachedPhotos.filter(p => p.type === 'file').length;
-          if (newFileCount > 0) {
-            submitBtn.textContent = `Uploading ${newFileCount} photo(s)...`;
-          }
-          const urls = await resolvePhotoUrls();
-          urls.forEach(url => {
-            messages.push({
-              type: 'image',
-              originalContentUrl: url,
-              previewImageUrl: url
-            });
-          });
+        const newFileCount = attachedPhotos.filter(p => p.type === 'file').length;
+        if (newFileCount > 0) {
+          submitBtn.textContent = `Uploading ${newFileCount} photo(s)...`;
         }
+        const urls = await resolvePhotoUrls();
+        urls.forEach(url => {
+          messages.push({
+            type: 'image',
+            originalContentUrl: url,
+            previewImageUrl: url
+          });
+        });
 
         const stsNumber = await stsNumberPromise;
 
