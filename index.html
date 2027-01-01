@@ -118,7 +118,8 @@
     const LIFF_ID = '2013493105-wPmmBbht';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
     const MAX_PHOTOS = 8;
-
+    const USE_OPTION_2 = true; // Flip to false to instantly return to Option 1
+    
     // Holds both preloaded URLs ({ type: 'url', url }) and newly picked files ({ type: 'file', file })
     let attachedPhotos = [];
 
@@ -383,6 +384,33 @@
 
         const urls = await resolvePhotoUrls();
 
+        if (USE_OPTION_2) {
+          submitBtn.textContent = 'Pushing 1-bubble card...';
+          const ctx = liff.getContext() || {};
+          const profile = await liff.getProfile().catch(() => ({ displayName: 'Staff', userId: '' }));
+
+          const res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'pushStsOption2',
+              groupId: ctx.groupId || '',
+              userId: profile.userId || '',
+              senderName: profile.displayName || 'Staff',
+              from,
+              to,
+              transportMode,
+              itemDetails,
+              isUrgent,
+              urls
+            })
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Option 2 push failed');
+          liff.closeWindow();
+          return;
+        }
+        
         submitBtn.textContent = 'Generating STS#...';
         const stsNumber = await fetchNextStsNumber();
 
