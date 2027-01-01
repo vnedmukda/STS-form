@@ -77,6 +77,15 @@
         </div>
       </div>
 
+      <label for="transportMode">Mode of Transportation</label>
+      <select id="transportMode" required>
+        <option value="">Select...</option>
+        <option value="CEVA">CEVA</option>
+        <option value="Messenger">Messenger</option>
+        <option value="DHL">DHL</option>
+        <option value="Other Courier">Other Courier</option>
+      </select>
+
       <label for="itemDetails">Style / SKU / Item Name / Other Comments (Optional)</label>
       <textarea id="itemDetails" placeholder="e.g. 630201 Le 5 à 7 Black, client waiting, gift box needed..."></textarea>
 
@@ -242,6 +251,7 @@
         return;
       }
 
+      const transportMode = document.getElementById('transportMode').value;
       const itemDetails = document.getElementById('itemDetails').value.trim();
       const isUrgent = document.getElementById('urgent').checked;
 
@@ -277,6 +287,7 @@
         let msgText = `${isUrgent ? '🚨 URGENT REQUEST' : 'REQUEST'}\n`;
         msgText += `${stsNumber}\n`;
         msgText += `From: ${from} ➡️ To: ${to}`;
+        if (transportMode) msgText += `\nTransport: ${transportMode}`;
         if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
 
         messages.push({ type: 'text', text: msgText });
