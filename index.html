@@ -266,7 +266,92 @@
       return json.stsNumber || json.runNo;
     }
 
-    // 4. Submit: Photos first -> STS Request Text second
+    // 4. Build Labeled Flex Photo Card / Carousel (Option 1)
+    function buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent) {
+      const headerBg = isUrgent ? '#DC2626' : '#111827';
+      const headerTitle = `${isUrgent ? '🚨 ' : ''}${stsNumber} • ${from} ➡️ ${to}`;
+
+      const bubbles = urls.map((url, idx) => {
+        const headerContents = [
+          {
+            type: 'text',
+            text: headerTitle,
+            weight: 'bold',
+            size: 'sm',
+            color: '#FFFFFF',
+            flex: 1,
+            wrap: false
+          }
+        ];
+
+        if (urls.length > 1) {
+          headerContents.push({
+            type: 'text',
+            text: `${idx + 1}/${urls.length}`,
+            size: 'xs',
+            color: '#E5E7EB',
+            align: 'end',
+            flex: 0
+          });
+        }
+
+        return {
+          type: 'bubble',
+          size: 'kilo',
+          header: {
+            type: 'box',
+            layout: 'horizontal',
+            backgroundColor: headerBg,
+            paddingAll: '10px',
+            alignItems: 'center',
+            contents: headerContents
+          },
+          hero: {
+            type: 'image',
+            url: url,
+            size: 'full',
+            aspectRatio: '1:1',
+            aspectMode: 'fit',
+            backgroundColor: '#F9FAFB',
+            action: {
+              type: 'uri',
+              label: 'View photo',
+              uri: url
+            }
+          },
+          footer: {
+            type: 'box',
+            layout: 'vertical',
+            paddingAll: '6px',
+            backgroundColor: '#FFFFFF',
+            action: {
+              type: 'uri',
+              label: 'View photo',
+              uri: url
+            },
+            contents: [
+              {
+                type: 'text',
+                text: 'Tap photo to zoom',
+                size: 'xxs',
+                color: '#6B7280',
+                align: 'center'
+              }
+            ]
+          }
+        };
+      });
+
+      return {
+        type: 'flex',
+        altText: `${stsNumber} • ${from} ➡️ ${to} (${urls.length} photo${urls.length > 1 ? 's' : ''})`,
+        contents: bubbles.length === 1
+          ? bubbles[0]
+          : { type: 'carousel', contents: bubbles }
+      };
+    }
+
+    // 5. Submit: Labeled Photo Flex Card first -> STS Request Text second
     document.getElementById('stsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const from = document.getElementById('fromStore').value;
@@ -291,26 +376,15 @@
       submitBtn.disabled = true;
 
       try {
-        const messages = [];
-
-        // Fetch STS# and upload any newly picked photos in parallel
-        submitBtn.textContent = 'Preparing request...';
-        const stsNumberPromise = fetchNextStsNumber();
-
         const newFileCount = attachedPhotos.filter(p => p.type === 'file').length;
-        if (newFileCount > 0) {
-          submitBtn.textContent = `Uploading ${newFileCount} photo(s)...`;
-        }
-        const urls = await resolvePhotoUrls();
-        urls.forEach(url => {
-          messages.push({
-            type: 'image',
-            originalContentUrl: url,
-            previewImageUrl: url
-          });
-        });
+        submitBtn.textContent = newFileCount > 0
+          ? `Uploading ${newFileCount} photo(s)...`
+          : 'Preparing request...';
 
-        const stsNumber = await stsNumberPromise;
+        const urls = await resolvePhotoUrls();
+
+        submitBtn.textContent = 'Generating STS#...';
+        const stsNumber = await fetchNextStsNumber();
 
         let msgText = `${isUrgent ? '🚨 URGENT REQUEST' : 'REQUEST'}\n`;
         msgText += `${stsNumber}\n`;
@@ -318,7 +392,11 @@
         if (transportMode) msgText += `\nTransport: ${transportMode}`;
         if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
 
-        messages.push({ type: 'text', text: msgText });
+        const messages = [
+          buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent),
+          { type: 'text', text: msgText }
+        ];
+
         submitBtn.textContent = 'Sending...';
 
         const ctx = liff.getContext();
