@@ -268,9 +268,9 @@
     }
 
     // 4. Build Labeled Flex Photo Card / Carousel (Option 1)
-    function buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent) {
+   function buildPhotoFlexMessage(urls, stsNumber, from, to, isUrgent) {
       const headerBg = isUrgent ? '#DC2626' : '#111827';
-      const headerTitle = `${isUrgent ? '🚨 ' : ''}${stsNumber} • ${from} ➡️ ${to}`;
+      const headerTitle = `${isUrgent ? '🚨 ' : ''}${from} ➡️ ${to}`;
 
       const bubbles = urls.map((url, idx) => {
         const headerContents = [
@@ -278,7 +278,7 @@
             type: 'text',
             text: headerTitle,
             weight: 'bold',
-            size: 'sm',
+            size: 'xxs',
             color: '#FFFFFF',
             flex: 1,
             wrap: false
@@ -289,7 +289,7 @@
           headerContents.push({
             type: 'text',
             text: `${idx + 1}/${urls.length}`,
-            size: 'xs',
+            size: 'xxs',
             color: '#E5E7EB',
             align: 'end',
             flex: 0
@@ -298,12 +298,12 @@
 
         return {
           type: 'bubble',
-          size: 'micro',
+          size: 'nano',
           header: {
             type: 'box',
             layout: 'horizontal',
             backgroundColor: headerBg,
-            paddingAll: '8px',
+            paddingAll: '6px',
             alignItems: 'center',
             contents: headerContents
           },
@@ -323,6 +323,7 @@
           footer: {
             type: 'box',
             layout: 'vertical',
+            spacing: 'none',
             paddingAll: '4px',
             backgroundColor: '#FFFFFF',
             action: {
@@ -336,6 +337,14 @@
                 text: 'Tap photo to zoom',
                 size: 'xxs',
                 color: '#6B7280',
+                align: 'center'
+              },
+              {
+                type: 'text',
+                text: stsNumber,
+                size: 'xxs',
+                weight: 'bold',
+                color: isUrgent ? '#DC2626' : '#111827',
                 align: 'center'
               }
             ]
