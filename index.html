@@ -98,13 +98,36 @@
   <script>
     const LIFF_ID = '2013493105-wPmmBbht';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwElg9Ag92RKc5XsTesVYHKpllI8cYaHNlsWEZwFsI1WSUaU92eFOA5FOgSznzG4qmGBw/exec';
-    let selectedFiles = [];
 
-    // 1. Initialize LIFF & pre-fill stores
-    async function init() {
+    // Holds both preloaded URLs ({ type: 'url', url }) and newly picked files ({ type: 'file', file })
+    let attachedPhotos = [];
+
+    // Helper: reads query params from both window.location.search and LINE's liff.state
+    function getParam(name) {
       const params = new URLSearchParams(window.location.search);
-      const fromParam = params.get('from');
+      let val = params.get(name);
+      if (!val && params.get('liff.state')) {
+        const stateQuery = params.get('liff.state').split('?')[1];
+        if (stateQuery) {
+          val = new URLSearchParams(stateQuery).get(name);
+        }
+      }
+      return val;
+    }
+
+    // 1. Initialize LIFF, pre-fill stores & load iOS Shortcut screenshot if present
+    async function init() {
+      const fromParam = getParam('from');
       if (fromParam) document.getElementById('fromStore').value = fromParam.toUpperCase();
+
+      const imgId = getParam('imgId');
+      if (imgId) {
+        attachedPhotos.push({
+          type: 'url',
+          url: 'https://lh3.googleusercontent.com/d/' + imgId
+        });
+        renderPreviews();
+      }
 
       const savedTo = localStorage.getItem('sts_my_store');
       if (savedTo) document.getElementById('toStore').value = savedTo;
@@ -122,10 +145,10 @@
       if (e.target.value) localStorage.setItem('sts_my_store', e.target.value);
     });
 
-    // 2. Handle photo selection (max 4)
+    // 2. Handle photo selection (max 4 total including preloaded screenshot)
     document.getElementById('photoInput').addEventListener('change', (e) => {
-      const newFiles = Array.from(e.target.files);
-      selectedFiles = [...selectedFiles, ...newFiles].slice(0, 4);
+      const newItems = Array.from(e.target.files).map(file => ({ type: 'file', file }));
+      attachedPhotos = [...attachedPhotos, ...newItems].slice(0, 4);
       e.target.value = '';
       renderPreviews();
     });
@@ -133,22 +156,22 @@
     function renderPreviews() {
       const container = document.getElementById('photoPreviews');
       container.innerHTML = '';
-      selectedFiles.forEach((file, idx) => {
+      attachedPhotos.forEach((item, idx) => {
         const wrap = document.createElement('div');
         wrap.className = 'photo-thumb';
         const img = document.createElement('img');
-        img.src = URL.createObjectURL(file);
+        img.src = item.type === 'url' ? item.url : URL.createObjectURL(item.file);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'photo-remove';
         btn.textContent = '×';
-        btn.onclick = () => { selectedFiles.splice(idx, 1); renderPreviews(); };
+        btn.onclick = () => { attachedPhotos.splice(idx, 1); renderPreviews(); };
         wrap.append(img, btn);
         container.appendChild(wrap);
       });
     }
 
-    // 3. Compress image to max 1000px JPEG (~150-250 KB)
+    // 3. Compress newly selected image to max 1000px JPEG (~150-250 KB)
     function compressImage(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -170,9 +193,10 @@
       });
     }
 
-    async function uploadSelectedPhotos() {
-      const uploads = selectedFiles.map(async (file) => {
-        const base64 = await compressImage(file);
+    async function resolvePhotoUrls() {
+      const tasks = attachedPhotos.map(async (item) => {
+        if (item.type === 'url') return item.url; // Already uploaded by iOS Shortcut
+        const base64 = await compressImage(item.file);
         const res = await fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -182,7 +206,7 @@
         if (!json.ok) throw new Error(json.error || 'Upload failed');
         return json.url;
       });
-      return Promise.all(uploads);
+      return Promise.all(tasks);
     }
 
     // 4. Submit: Photos first -> STS Request Text second
@@ -210,9 +234,12 @@
       try {
         const messages = [];
 
-        if (selectedFiles.length > 0) {
-          submitBtn.textContent = `Uploading ${selectedFiles.length} photo(s)...`;
-          const urls = await uploadSelectedPhotos();
+        if (attachedPhotos.length > 0) {
+          const newFileCount = attachedPhotos.filter(p => p.type === 'file').length;
+          if (newFileCount > 0) {
+            submitBtn.textContent = `Uploading ${newFileCount} photo(s)...`;
+          }
+          const urls = await resolvePhotoUrls();
           urls.forEach(url => {
             messages.push({
               type: 'image',
@@ -225,8 +252,23 @@
         messages.push({ type: 'text', text: msgText });
         submitBtn.textContent = 'Sending...';
 
-        await liff.sendMessages(messages);
-        liff.closeWindow();
+        const ctx = liff.getContext();
+        const inChat = ctx && ['utou', 'room', 'group'].includes(ctx.type);
+
+        if (inChat) {
+          await liff.sendMessages(messages);
+          liff.closeWindow();
+        } else if (liff.isApiAvailable('shareTargetPicker')) {
+          const res = await liff.shareTargetPicker(messages);
+          if (res) {
+            liff.closeWindow();
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send STS Request';
+          }
+        } else {
+          throw new Error('Open from a LINE chat or enable Share Target Picker in LINE Developers Console.');
+        }
       } catch (err) {
         alert('Error: ' + err.message);
         submitBtn.disabled = false;
