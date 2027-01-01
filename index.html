@@ -115,21 +115,31 @@
       return val;
     }
 
-    // 1. Initialize LIFF, pre-fill stores & load iOS Shortcut screenshot if present
+    // 1. Initialize LIFF, pre-fill stores, SKUs & load iOS Shortcut screenshots if present
     async function init() {
       const fromParam = getParam('from');
       if (fromParam) document.getElementById('fromStore').value = fromParam.toUpperCase();
 
       const imgIdParam = getParam('imgId');
       if (imgIdParam) {
-      imgIdParam.split(',').filter(Boolean).slice(0, 4).forEach(id => {
-      attachedPhotos.push({
-      type: 'url',
-      url: 'https://lh3.googleusercontent.com/d/' + id.trim()
-    });
-  });
-  renderPreviews();
-}
+        imgIdParam.split(',').filter(Boolean).slice(0, 4).forEach(id => {
+          attachedPhotos.push({
+            type: 'url',
+            url: 'https://lh3.googleusercontent.com/d/' + id.trim()
+          });
+        });
+        renderPreviews();
+      }
+
+      const skuParam = getParam('sku');
+      if (skuParam) {
+        const skus = [...new Set(
+          skuParam.split(',').map(s => s.trim()).filter(Boolean)
+        )];
+        if (skus.length > 0) {
+          document.getElementById('itemDetails').value = `SKU: ${skus.join(', ')}`;
+        }
+      }
 
       const savedTo = localStorage.getItem('sts_my_store');
       if (savedTo) document.getElementById('toStore').value = savedTo;
@@ -147,7 +157,7 @@
       if (e.target.value) localStorage.setItem('sts_my_store', e.target.value);
     });
 
-    // 2. Handle photo selection (max 4 total including preloaded screenshot)
+    // 2. Handle photo selection (max 4 total including preloaded screenshots)
     document.getElementById('photoInput').addEventListener('change', (e) => {
       const newItems = Array.from(e.target.files).map(file => ({ type: 'file', file }));
       attachedPhotos = [...attachedPhotos, ...newItems].slice(0, 4);
