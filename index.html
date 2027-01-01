@@ -120,14 +120,16 @@
       const fromParam = getParam('from');
       if (fromParam) document.getElementById('fromStore').value = fromParam.toUpperCase();
 
-      const imgId = getParam('imgId');
-      if (imgId) {
-        attachedPhotos.push({
-          type: 'url',
-          url: 'https://lh3.googleusercontent.com/d/' + imgId
-        });
-        renderPreviews();
-      }
+      const imgIdParam = getParam('imgId');
+      if (imgIdParam) {
+      imgIdParam.split(',').filter(Boolean).slice(0, 4).forEach(id => {
+      attachedPhotos.push({
+      type: 'url',
+      url: 'https://lh3.googleusercontent.com/d/' + id.trim()
+    });
+  });
+  renderPreviews();
+}
 
       const savedTo = localStorage.getItem('sts_my_store');
       if (savedTo) document.getElementById('toStore').value = savedTo;
