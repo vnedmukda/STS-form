@@ -221,6 +221,17 @@
       return Promise.all(tasks);
     }
 
+    async function fetchNextStsNumber() {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getStsNumber' })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Could not generate STS number');
+      return json.stsNumber || json.runNo;
+    }
+
     // 4. Submit: Photos first -> STS Request Text second
     document.getElementById('stsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -236,15 +247,15 @@
 
       localStorage.setItem('sts_my_store', to);
 
-      let msgText = `${isUrgent ? '🚨 URGENT ' : ''}STS REQUEST\n`;
-      msgText += `From: ${from} ➡️ To: ${to}`;
-      if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
-
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
 
       try {
         const messages = [];
+
+        // Fetch STS# and upload any newly picked photos in parallel
+        submitBtn.textContent = 'Preparing request...';
+        const stsNumberPromise = fetchNextStsNumber();
 
         if (attachedPhotos.length > 0) {
           const newFileCount = attachedPhotos.filter(p => p.type === 'file').length;
@@ -260,6 +271,13 @@
             });
           });
         }
+
+        const stsNumber = await stsNumberPromise;
+
+        let msgText = `${isUrgent ? '🚨 URGENT REQUEST' : 'REQUEST'}\n`;
+        msgText += `${stsNumber}\n`;
+        msgText += `From: ${from} ➡️ To: ${to}`;
+        if (itemDetails) msgText += `\nDetails: ${itemDetails}`;
 
         messages.push({ type: 'text', text: msgText });
         submitBtn.textContent = 'Sending...';
